@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Great M6 Joke Vote</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Simple icon components
+        const RotateCcw = ({ size = 20, color = "currentColor" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+            </svg>
+        );
+
+        const Download = ({ size = 20, color = "currentColor" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" x2="12" y1="15" y2="3"/>
+            </svg>
+        );
+
+        const jokes = [
+            { id: 1, setup: "Knock knock, who's there? Boo, boo who?", punchline: "No need to cry!" },
+            { id: 2, setup: "Why did the banana go to the Doctor?", punchline: "Because he wasn't peeling very well." },
+            { id: 3, setup: "What do you call postman Pat without a job?", punchline: "Pat!!!!" },
+            { id: 4, setup: "What do you get if you cross a dinosaur with a pig?", punchline: "Jurassic pork!" },
+            { id: 5, setup: "What time do you go to the dentist?", punchline: "Tooth hurty" },
+            { id: 6, setup: "Knock knock. Who's there? Atish. Atish who?", punchline: "Bless you!" },
+            { id: 7, setup: "What kind of room doesn't have windows or a door?", punchline: "A mushroom." },
+            { id: 8, setup: "What do get when you mix a cow with an earthquake?", punchline: "Milkshake." },
+            { id: 9, setup: "What do you call a donkey with 3 legs?", punchline: "A wonkey!" },
+            { id: 10, setup: "What do you call 2 robbers?", punchline: "A pair of knickers!" },
+            { id: 11, setup: "I'd tell you the joke about the jam...", punchline: "But you would spread it!" },
+            { id: 12, setup: "What do lions eat?", punchline: "Roarrr Meat!" },
+            { id: 13, setup: "Why can't you trust stairs?", punchline: "Because they're always up to something!" },
+            { id: 14, setup: "What happens when two giraffes collide together?", punchline: "A giraffic jam!" },
+            { id: 15, setup: "2 fish in a tank, one says to the other...", punchline: "Do you know how to drive this thing?" },
+            { id: 16, setup: "Knock knock. Who's there? Who. Who who?", punchline: "I didn't know you were an owl!" },
+            { id: 17, setup: "Why can't you give Elsa a Balloon?", punchline: "She might let it go!" },
+            { id: 18, setup: "Why was 6 afraid of 7?", punchline: "Because 7, 8 (ate) 9!" },
+            { id: 19, setup: "What do you call mozzarella that doesn't belong to you?", punchline: "Nacho cheese (Not yo cheese)!" },
+            { id: 20, setup: "Why do you put bulbs on the ground?", punchline: "So the worms can see!" },
+            { id: 21, setup: "What's brown and sticky?", punchline: "A stick!" },
+            { id: 22, setup: "Knock knock. Who's there? Nunya. Nunya who?", punchline: "Nunya business!" },
+            { id: 23, setup: "Why are pirates called pirates?", punchline: "Because they Aaarrrr!" },
+            { id: 24, setup: "What do you call a camel with no humps?", punchline: "Humphrey!" },
+            { id: 25, setup: "What happened to the ice cream van?", punchline: "It melted!" },
+            { id: 26, setup: "What do you call a bear with no ears?", punchline: "B!" },
+            { id: 27, setup: "What cheese do you use to hide a horse?", punchline: "Maskapony!!" },
+            { id: 28, setup: "What do you call a gorilla with no ears?", punchline: "Anything you like, he can't hear you!" },
+            { id: 29, setup: "Why did the beach blush?", punchline: "Because the sea weed!" },
+            { id: 30, setup: "Where do cows go on a Friday Night?", punchline: "The moooooovies!" },
+            { id: 31, setup: "Why wouldn't the shrimp share his treasure?", punchline: "Because he was a little shellfish!" },
+            { id: 32, setup: "Knock Knock. Who's there? Interrupting cat. Interrupting c...", punchline: "Meow!" },
+            { id: 33, setup: "Why can't the music teacher start his car?", punchline: "His keys are on the piano!" },
+            { id: 34, setup: "Why did the tomato blush?", punchline: "Because he saw the salad dressing!" },
+            { id: 35, setup: "How do you throw a space party?", punchline: "You planet!" },
+            { id: 36, setup: "What time do the ducks wake up?", punchline: "At the quack of dawn!" },
+            { id: 37, setup: "What type of bug is in the FBI?", punchline: "A Spy-der!" },
+            { id: 38, setup: "Where do fish keep their money?", punchline: "In the riverbank!" },
+            { id: 39, setup: "What do we want? Race car noises! When do we want them?", punchline: "Neeeeeoooow!" },
+            { id: 40, setup: "Why do bananas have to put on sunscreen before they go to the beach?", punchline: "Because they might peel!" },
+            { id: 41, setup: "Why do we never tell jokes about pizza?", punchline: "They're too cheesy!" },
+            { id: 42, setup: "What's blue and smells like red paint?", punchline: "Blue paint!" },
+            { id: 43, setup: "Why did the dinosaur cross the road?", punchline: "Because the chicken didn't exist yet!" },
+            { id: 44, setup: "Why did the golfer wear two pairs of pants?", punchline: "In case he got a hole in one!" },
+            { id: 45, setup: "Knock knock. Who's there? Ma Damn. Ma Damn who?", punchline: "Ma damn foot is caught in the door, let me in!" },
+            { id: 46, setup: "I love my furniture...", punchline: "Me and my recliner go way back!" },
+            { id: 47, setup: "Two sausages in a pan. One says 'it is a bit hot in here!' The other replies...", punchline: "Ahh, a talking sausage!" },
+            { id: 48, setup: "2 biscuits crossing the road, one got ran over, what did the other one say?", punchline: "Oh Crumbs!" },
+            { id: 49, setup: "What cheese do you use to encourage Pooh Bear?", punchline: "Camembert!" },
+            { id: 50, setup: "What did the cheese say to the micro?", punchline: "Halloumi!" },
+            { id: 51, setup: "Why did the cheesemonger buy insulation?", punchline: "Because of the bries!" },
+            { id: 52, setup: "Why are teddy bears never hungry?", punchline: "Because they are always stuffed!" },
+            { id: 53, setup: "What did 8 say to 0?", punchline: "I like your belt!" },
+            { id: 54, setup: "What did Sherlock Holmes do when he dropped his mobile phone?", punchline: "He cracked the case wide open!" },
+            { id: 55, setup: "Why did a man throw water out of a window?", punchline: "He wanted to see the waterfall!" },
+            { id: 56, setup: "Why is it always cold in a football stadium?", punchline: "Because of all the fans!" },
+            { id: 57, setup: "What is orange and sounds like a parrot?", punchline: "A carrot!" },
+            { id: 58, setup: "Why don't seagulls fly over bays?", punchline: "Because otherwise they would be called bagels!" },
+            { id: 59, setup: "Why did the children eat their homework?", punchline: "Because their teacher told them it was a piece of cake!" },
+            { id: 60, setup: "Why do mushrooms like to party so much?", punchline: "Because they're a FUNGI!" },
+            { id: 61, setup: "What's a crocodile's favourite game?", punchline: "SNAP!" },
+            { id: 62, setup: "How do you make a sausage roll?", punchline: "Push it down a hill!" },
+            { id: 63, setup: "Have I ever told you about my bin joke?", punchline: "Nah, it's rubbish!" },
+            { id: 64, setup: "Why do birds fly south for the winter?", punchline: "Because it's too far to walk!" },
+            { id: 65, setup: "Knock Knock. Who's there? Imap. Imap who?", punchline: "Eww, you map poo!" },
+            { id: 66, setup: "Why don't ants catch flu?", punchline: "Because they have tiny anti-bodies!" }
+        ];
+
+        function JokeVote() {
+            const [currentJokeIndex, setCurrentJokeIndex] = useState(0);
+            const [isFlipped, setIsFlipped] = useState(false);
+            const [votes, setVotes] = useState({});
+            const [showResults, setShowResults] = useState(false);
+            const [hasVoted, setHasVoted] = useState(false);
+            const [highContrast, setHighContrast] = useState(false);
+
+            const currentJoke = jokes[currentJokeIndex];
+            const isLastJoke = currentJokeIndex === jokes.length - 1;
+
+            const handleVote = (isThumbsUp) => {
+                if (hasVoted) return;
+                
+                setVotes(prev => ({
+                    ...prev,
+                    [currentJoke.id]: (prev[currentJoke.id] || 0) + (isThumbsUp ? 1 : 0)
+                }));
+                setHasVoted(true);
+
+                setTimeout(() => {
+                    if (isLastJoke) {
+                        setShowResults(true);
+                    } else {
+                        setCurrentJokeIndex(prev => prev + 1);
+                        setIsFlipped(false);
+                        setHasVoted(false);
+                    }
+                }, 800);
+            };
+
+            const resetVoting = () => {
+                setCurrentJokeIndex(0);
+                setIsFlipped(false);
+                setVotes({});
+                setShowResults(false);
+                setHasVoted(false);
+            };
+
+            const getTopJokes = () => {
+                return jokes
+                    .map(joke => ({ ...joke, votes: votes[joke.id] || 0 }))
+                    .sort((a, b) => b.votes - a.votes)
+                    .slice(0, 5);
+            };
+
+            const generatePDF = () => {
+                const topJokes = getTopJokes();
+                let content = `
+                    <!DOCTYPE html>
+                    <html>
+                        <head>
+                            <meta charset="UTF-8">
+                            <style>
+                                @page { margin: 2cm; }
+                                body {
+                                    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Arial, sans-serif;
+                                    color: #000;
+                                    max-width: 800px;
+                                    margin: 0 auto;
+                                    padding: 40px 20px;
+                                }
+                                h1 {
+                                    color: #000;
+                                    text-align: center;
+                                    font-size: 36px;
+                                    font-weight: 700;
+                                    margin-bottom: 10px;
+                                    padding-bottom: 15px;
+                                    letter-spacing: -0.5px;
+                                }
+                                h2 {
+                                    color: #666;
+                                    text-align: center;
+                                    font-size: 24px;
+                                    font-weight: 500;
+                                    margin-bottom: 40px;
+                                }
+                                .joke {
+                                    background: #fff;
+                                    border: 1px solid #e5e5e5;
+                                    border-radius: 12px;
+                                    padding: 24px;
+                                    margin-bottom: 20px;
+                                    page-break-inside: avoid;
+                                }
+                                .rank {
+                                    display: inline-block;
+                                    background: #000;
+                                    color: #fff;
+                                    font-size: 18px;
+                                    font-weight: 600;
+                                    padding: 6px 14px;
+                                    border-radius: 20px;
+                                    margin-bottom: 12px;
+                                }
+                                .setup {
+                                    font-size: 18px;
+                                    font-weight: 600;
+                                    margin: 12px 0;
+                                    color: #000;
+                                }
+                                .punchline {
+                                    font-size: 18px;
+                                    color: #666;
+                                    margin: 12px 0;
+                                }
+                                .votes {
+                                    font-size: 24px;
+                                    margin-top: 12px;
+                                    text-align: right;
+                                }
+                                .footer {
+                                    text-align: center;
+                                    margin-top: 50px;
+                                    color: #999;
+                                    font-size: 14px;
+                                }
+                            </style>
+                        </head>
+                        <body>
+                            <h1>The Great M6 Joke Vote</h1>
+                            <h2>Top 5 Funniest Jokes</h2>
+                `;
+
+                topJokes.forEach((joke, index) => {
+                    const thumbsEmoji = '👍'.repeat(joke.votes);
+                    content += `
+                        <div class="joke">
+                            <span class="rank">#${index + 1}</span>
+                            <div class="setup">${joke.setup}</div>
+                            <div class="punchline">${joke.punchline}</div>
+                            <div class="votes">${thumbsEmoji || '(No votes)'}</div>
+                        </div>
+                    `;
+                });
+
+                content += `
+                            <div class="footer">
+                                Created with The Great M6 Joke Vote
+                            </div>
+                        </body>
+                    </html>
+                `;
+
+                const blob = new Blob([content], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'M6-Top-Jokes.html';
+                link.click();
+                URL.revokeObjectURL(url);
+
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(content);
+                printWindow.document.close();
+                setTimeout(() => {
+                    printWindow.print();
+                }, 250);
+            };
+
+            const bgColor = highContrast ? '#000' : '#f5f5f7';
+            const textColor = highContrast ? '#fff' : '#1d1d1f';
+            const cardBg = highContrast ? '#1d1d1f' : '#fff';
+            const cardText = highContrast ? '#fff' : '#1d1d1f';
+            const secondaryText = highContrast ? '#e5e5e5' : '#86868b';
+            const borderColor = highContrast ? '#fff' : '#d2d2d7';
+
+            if (showResults) {
+                const topJokes = getTopJokes();
+                
+                return (
+                    <div style={{
+                        height: '100vh',
+                        background: bgColor,
+                        padding: '20px',
+                        fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif',
+                        overflow: 'hidden',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        transition: 'background-color 0.3s, color 0.3s'
+                    }}>
+                        {/* High Contrast Toggle */}
+                        <div style={{
+                            position: 'absolute',
+                            top: '20px',
+                            right: '20px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '10px',
+                            zIndex: 1000
+                        }}>
+                            <span style={{ 
+                                fontSize: '13px', 
+                                color: textColor,
+                                fontWeight: '500'
+                            }}>High Contrast</span>
+                            <div
+                                onClick={() => setHighContrast(!highContrast)}
+                                style={{
+                                    width: '51px',
+                                    height: '31px',
+                                    borderRadius: '16px',
+                                    background: highContrast ? '#007AFF' : '#e5e5e7',
+                                    cursor: 'pointer',
+                                    position: 'relative',
+                                    transition: 'background-color 0.3s',
+                                    border: highContrast ? 'none' : '1px solid #d2d2d7'
+                                }}
+                            >
+                                <div style={{
+                                    width: '27px',
+                                    height: '27px',
+                                    borderRadius: '50%',
+                                    background: '#fff',
+                                    position: 'absolute',
+                                    top: '2px',
+                                    left: highContrast ? '22px' : '2px',
+                                    transition: 'left 0.3s',
+                                    boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                                }}/>
+                            </div>
+                        </div>
+
+                        {/* Header */}
+                        <div style={{ 
+                            textAlign: 'center', 
+                            marginBottom: '20px',
+                            marginTop: '60px'
+                        }}>
+                            <h1 style={{
+                                color: textColor,
+                                fontSize: '32px',
+                                fontWeight: '700',
+                                margin: '0 0 8px 0',
+                                letterSpacing: '-0.5px'
+                            }}>
+                                The Great M6 Joke Vote
+                            </h1>
+                            <h2 style={{
+                                color: secondaryText,
+                                fontSize: '20px',
+                                fontWeight: '500',
+                                margin: '0'
+                            }}>
+                                Top 5 Funniest Jokes
+                            </h2>
+                        </div>
+
+                        {/* Results - Scrollable */}
+                        <div style={{
+                            flex: 1,
+                            overflowY: 'auto',
+                            paddingRight: '10px',
+                            marginBottom: '20px'
+                        }}>
+                            <div style={{ maxWidth: '700px', margin: '0 auto' }}>
+                                {topJokes.map((joke, index) => {
+                                    const thumbsEmoji = '👍'.repeat(joke.votes);
+                                    return (
+                                        <div key={joke.id} style={{
+                                            background: cardBg,
+                                            border: `1px solid ${borderColor}`,
+                                            borderRadius: '12px',
+                                            padding: '20px',
+                                            marginBottom: '12px',
+                                            position: 'relative',
+                                            boxShadow: highContrast ? 'none' : '0 1px 3px rgba(0,0,0,0.08)'
+                                        }}>
+                                            <div style={{
+                                                position: 'absolute',
+                                                top: '-12px',
+                                                left: '16px',
+                                                background: textColor,
+                                                color: bgColor,
+                                                fontSize: '16px',
+                                                fontWeight: '600',
+                                                padding: '4px 12px',
+                                                borderRadius: '12px'
+                                            }}>
+                                                #{index + 1}
+                                            </div>
+                                            <div style={{
+                                                fontSize: '17px',
+                                                fontWeight: '600',
+                                                marginTop: '12px',
+                                                marginBottom: '8px',
+                                                color: cardText,
+                                                lineHeight: '1.4'
+                                            }}>
+                                                {joke.setup}
+                                            </div>
+                                            <div style={{
+                                                fontSize: '17px',
+                                                color: secondaryText,
+                                                marginBottom: '8px',
+                                                lineHeight: '1.4'
+                                            }}>
+                                                {joke.punchline}
+                                            </div>
+                                            <div style={{
+                                                fontSize: '24px',
+                                                textAlign: 'right',
+                                                marginTop: '8px'
+                                            }}>
+                                                {thumbsEmoji || '(No votes)'}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div style={{
+                            display: 'flex',
+                            gap: '12px',
+                            justifyContent: 'center',
+                            paddingBottom: '20px'
+                        }}>
+                            <button
+                                onClick={generatePDF}
+                                style={{
+                                    background: textColor,
+                                    color: bgColor,
+                                    border: 'none',
+                                    borderRadius: '10px',
+                                    padding: '12px 24px',
+                                    fontSize: '15px',
+                                    fontWeight: '600',
+                                    cursor: 'pointer',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '8px',
+                                    transition: 'opacity 0.2s',
+                                    fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif'
+                                }}
+                                onMouseEnter={(e) => e.target.style.opacity = '0.8'}
+                                onMouseLeave={(e) => e.target.style.opacity = '1'}
+                            >
+                                <Download size={18} />
+                                Download & Print
+                            </button>
+                            <button
+                                onClick={resetVoting}
+                                style={{
+                                    background: 'transparent',
+                                    color: textColor,
+                                    border: `1px solid ${borderColor}`,
+                                    borderRadius: '10px',
+                                    padding: '12px 24px',
+                                    fontSize: '15px',
+                                    fontWeight: '600',
+                                    cursor: 'pointer',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '8px',
+                                    transition: 'background-color 0.2s',
+                                    fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif'
+                                }}
+                                onMouseEnter={(e) => e.target.style.background = highContrast ? '#1d1d1f' : '#f5f5f7'}
+                                onMouseLeave={(e) => e.target.style.background = 'transparent'}
+                            >
+                                <RotateCcw size={18} />
+                                Vote Again
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div style={{
+                    height: '100vh',
+                    background: bgColor,
+                    fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif',
+                    overflow: 'hidden',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    position: 'relative',
+                    transition: 'background-color 0.3s, color 0.3s'
+                }}>
+                    {/* High Contrast Toggle */}
+                    <div style={{
+                        position: 'absolute',
+                        top: '20px',
+                        right: '20px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px',
+                        zIndex: 1000
+                    }}>
+                        <span style={{ 
+                            fontSize: '13px', 
+                            color: textColor,
+                            fontWeight: '500'
+                        }}>High Contrast</span>
+                        <div
+                            onClick={() => setHighContrast(!highContrast)}
+                            style={{
+                                width: '51px',
+                                height: '31px',
+                                borderRadius: '16px',
+                                background: highContrast ? '#007AFF' : '#e5e5e7',
+                                cursor: 'pointer',
+                                position: 'relative',
+                                transition: 'background-color 0.3s',
+                                border: highContrast ? 'none' : '1px solid #d2d2d7'
+                            }}
+                        >
+                            <div style={{
+                                width: '27px',
+                                height: '27px',
+                                borderRadius: '50%',
+                                background: '#fff',
+                                position: 'absolute',
+                                top: '2px',
+                                left: highContrast ? '22px' : '2px',
+                                transition: 'left 0.3s',
+                                boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                            }}/>
+                        </div>
+                    </div>
+
+                    {/* Title */}
+                    <div style={{ textAlign: 'center', marginBottom: '30px' }}>
+                        <h1 style={{
+                            color: textColor,
+                            fontSize: '36px',
+                            fontWeight: '700',
+                            margin: '0 0 8px 0',
+                            letterSpacing: '-0.5px'
+                        }}>
+                            The Great M6 Joke Vote
+                        </h1>
+                        <p style={{
+                            color: secondaryText,
+                            fontSize: '17px',
+                            margin: '0',
+                            fontWeight: '500'
+                        }}>
+                            Joke {currentJokeIndex + 1} of {jokes.length}
+                        </p>
+                    </div>
+
+                    {/* Card Container */}
+                    <div style={{ 
+                        maxWidth: '600px',
+                        width: '90%',
+                        margin: '0 auto'
+                    }}>
+                        <div
+                            onClick={() => setIsFlipped(!isFlipped)}
+                            style={{
+                                perspective: '1000px',
+                                cursor: 'pointer'
+                            }}
+                        >
+                            <div style={{
+                                position: 'relative',
+                                width: '100%',
+                                height: '300px',
+                                transformStyle: 'preserve-3d',
+                                transition: 'transform 0.6s',
+                                transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)'
+                            }}>
+                                {/* Front of card */}
+                                <div style={{
+                                    position: 'absolute',
+                                    width: '100%',
+                                    height: '100%',
+                                    backfaceVisibility: 'hidden',
+                                    background: cardBg,
+                                    borderRadius: '16px',
+                                    padding: '40px',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    boxShadow: highContrast ? 'none' : '0 4px 20px rgba(0,0,0,0.08)',
+                                    border: `1px solid ${borderColor}`
+                                }}>
+                                    <div style={{
+                                        fontSize: '22px',
+                                        color: cardText,
+                                        textAlign: 'center',
+                                        fontWeight: '600',
+                                        lineHeight: '1.4'
+                                    }}>
+                                        {currentJoke.setup}
+                                    </div>
+                                    <div style={{
+                                        marginTop: '20px',
+                                        fontSize: '15px',
+                                        color: secondaryText,
+                                        fontWeight: '500'
+                                    }}>
+                                        Tap to reveal
+                                    </div>
+                                </div>
+
+                                {/* Back of card */}
+                                <div style={{
+                                    position: 'absolute',
+                                    width: '100%',
+                                    height: '100%',
+                                    backfaceVisibility: 'hidden',
+                                    background: textColor,
+                                    borderRadius: '16px',
+                                    padding: '40px',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    transform: 'rotateY(180deg)',
+                                    boxShadow: highContrast ? 'none' : '0 4px 20px rgba(0,0,0,0.08)',
+                                    border: highContrast ? '1px solid #fff' : 'none'
+                                }}>
+                                    <div style={{
+                                        fontSize: '24px',
+                                        color: bgColor,
+                                        textAlign: 'center',
+                                        fontWeight: '600',
+                                        lineHeight: '1.4'
+                                    }}>
+                                        {currentJoke.punchline}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {hasVoted && (
+                            <div style={{
+                                textAlign: 'center',
+                                marginTop: '24px',
+                                fontSize: '17px',
+                                color: secondaryText,
+                                fontWeight: '500',
+                                animation: 'fadeIn 0.5s'
+                            }}>
+                                {isLastJoke ? 'Loading results...' : 'Next joke coming up...'}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Thumbs Down - Left Side */}
+                    <button
+                        onClick={() => handleVote(false)}
+                        disabled={hasVoted}
+                        style={{
+                            position: 'fixed',
+                            left: '40px',
+                            top: '50%',
+                            transform: 'translateY(-50%)',
+                            background: 'transparent',
+                            border: 'none',
+                            cursor: hasVoted ? 'not-allowed' : 'pointer',
+                            opacity: hasVoted ? 0.3 : 1,
+                            fontSize: '80px',
+                            transition: 'all 0.3s',
+                            padding: '20px',
+                            filter: hasVoted ? 'grayscale(100%)' : 'none',
+                            animation: hasVoted ? 'none' : 'pulse 2s infinite'
+                        }}
+                        onMouseEnter={(e) => {
+                            if (!hasVoted) {
+                                e.target.style.transform = 'translateY(-50%) scale(1.2)';
+                            }
+                        }}
+                        onMouseLeave={(e) => {
+                            if (!hasVoted) {
+                                e.target.style.transform = 'translateY(-50%) scale(1)';
+                            }
+                        }}
+                    >
+                        👎
+                    </button>
+
+                    {/* Thumbs Up - Right Side */}
+                    <button
+                        onClick={() => handleVote(true)}
+                        disabled={hasVoted}
+                        style={{
+                            position: 'fixed',
+                            right: '40px',
+                            top: '50%',
+                            transform: 'translateY(-50%)',
+                            background: 'transparent',
+                            border: 'none',
+                            cursor: hasVoted ? 'not-allowed' : 'pointer',
+                            opacity: hasVoted ? 0.3 : 1,
+                            fontSize: '80px',
+                            transition: 'all 0.3s',
+                            padding: '20px',
+                            filter: hasVoted ? 'grayscale(100%)' : 'none',
+                            animation: hasVoted ? 'none' : 'pulse 2s infinite'
+                        }}
+                        onMouseEnter={(e) => {
+                            if (!hasVoted) {
+                                e.target.style.transform = 'translateY(-50%) scale(1.2)';
+                            }
+                        }}
+                        onMouseLeave={(e) => {
+                            if (!hasVoted) {
+                                e.target.style.transform = 'translateY(-50%) scale(1)';
+                            }
+                        }}
+                    >
+                        👍
+                    </button>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<JokeVote />, document.getElementById('root'));
+    </script>
+</body>
+</html>
